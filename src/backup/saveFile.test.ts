@@ -21,6 +21,25 @@ describe('Datei-Fenster merken sich den Ordner', () => {
     expect(openId).toBe(PICKER_ID);
   });
 
+  it('starten im Ordner der automatischen Sicherungsdatei, sonst in "Dokumente"', async () => {
+    const autoFile = { kind: 'file', name: 'auto.json' } as unknown as FileSystemFileHandle;
+    const showOpenFilePicker = vi.fn(async () => []);
+    const showSaveFilePicker = vi.fn(async () => ({
+      createWritable: async () => ({ write: async () => {}, close: async () => {} }),
+    }));
+    vi.stubGlobal('window', { showOpenFilePicker, showSaveFilePicker });
+
+    await saveTextFile('{}', 'x.json', autoFile);
+    await pickBackupFile(autoFile);
+    await saveTextFile('{}', 'x.json', undefined);
+    await pickBackupFile(undefined);
+
+    const startIns = (mock: { mock: { calls: unknown[] } }) =>
+      (mock.mock.calls as [{ startIn: unknown }][]).map(([options]) => options.startIn);
+    expect(startIns(showSaveFilePicker)).toEqual([autoFile, 'documents']);
+    expect(startIns(showOpenFilePicker)).toEqual([autoFile, 'documents']);
+  });
+
   it('"Abbrechen" im Öffnen-Fenster ist kein Fehler', async () => {
     vi.stubGlobal('window', {
       showOpenFilePicker: vi.fn(async () => {

@@ -5,6 +5,7 @@ import { backupFileName, BackupError, createBackup, parseBackup, restoreBackup, 
 import {
   chooseAutoFile,
   forgetAutoFile,
+  getAutoFileHandle,
   getAutoFileStatus,
   META_LAST_AUTO_WRITE,
   requestAutoFilePermission,
@@ -101,7 +102,11 @@ export default function App() {
     try {
       await flushNote();
       const now = new Date();
-      const saved = await saveTextFile(serializeBackup(await createBackup(db, now)), backupFileName(now));
+      const saved = await saveTextFile(
+        serializeBackup(await createBackup(db, now)),
+        backupFileName(now),
+        await getAutoFileHandle(db),
+      );
       if (!saved) return;
       await setMeta(db, META_LAST_MANUAL_BACKUP, now.toISOString());
       setLastBackup(now.toISOString());
@@ -139,7 +144,7 @@ export default function App() {
   const onRestoreClick = async () => {
     setMessage(null);
     try {
-      const file = await pickBackupFile();
+      const file = await pickBackupFile(await getAutoFileHandle(db));
       if (file === undefined) fileInput.current?.click(); // Browser ohne Datei-Fenster-Funktion
       else if (file) await onRestoreFile(file);
     } catch (err) {

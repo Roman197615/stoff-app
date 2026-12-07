@@ -1,7 +1,7 @@
 # Stoff-App – Technik-Notizen
 
 Für spätere Etappen (und spätere Claude-Sitzungen). Der fachliche Plan liegt außerhalb des Repositorys.
-Stand: **Etappe 0 – Gerüst und Speicherprobe** (v0.0.2).
+Stand: **Etappe 0 – Gerüst und Speicherprobe** (v0.0.3).
 
 ## Befehle
 | Befehl | Wozu |
