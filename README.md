@@ -1,7 +1,7 @@
 # Stoff-App – Technik-Notizen
 
 Für spätere Etappen (und spätere Claude-Sitzungen). Der fachliche Plan liegt außerhalb des Repositorys.
-Stand: **Etappe 0 – Gerüst und Speicherprobe** (v0.0.1).
+Stand: **Etappe 0 – Gerüst und Speicherprobe** (v0.0.2).
 
 ## Befehle
 | Befehl | Wozu |
@@ -43,4 +43,5 @@ public/
 ## Bekannte Grenzen (Etappe 0)
 - Schnappschüsse vor dem Einspielen kommen in Etappe 1. Bis dahin fragt die App vor dem Ersetzen nach.
 - Automatische Sicherungsdatei nur in Chrome/Edge. Der eingebaute Browser der Claude-App kann weder Service Worker noch Datei-Dialoge, dort also nur Oberfläche prüfen.
-- Noch nicht online. Hosting (GitHub Pages oder Netlify) ist noch offen.
+- Online über GitHub Pages: https://roman197615.github.io/stoff-app/ . Jeder Push auf `main` testet, baut und veröffentlicht (`.github/workflows/pages.yml`).
+- Alle Seiten unter `roman197615.github.io` teilen sich einen Browser-Speicher. Datenbank- und Cache-Namen darum eindeutig halten.
