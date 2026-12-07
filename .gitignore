@@ -1,0 +1,6 @@
+node_modules
+dist
+*.local
+.vite
+# Sicherungsdateien gehören nie ins Repository (könnten echte Daten enthalten)
+*Sicherung*.json
