@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppDB, getMeta } from '../db/db';
 import { saveNote } from '../db/notes';
 import { getAutoFileStatus, META_LAST_AUTO_WRITE, writeAutoBackupIfAllowed, writeBackupToHandle } from './autoFile';
-import { importBackupText } from './format';
+import { BACKUP_FORMAT, importBackupText } from './format';
 
 /** Nachgebaute Datei, wie Chrome sie über die File System Access API liefert. */
 function fakeHandle(name: string, permission: PermissionState = 'granted') {
@@ -66,7 +66,7 @@ describe('Automatische Sicherungsdatei', () => {
     const now = new Date('2027-09-15T08:00:00.000Z');
     await writeBackupToHandle(database, handle, now);
 
-    expect(JSON.parse(file.content)).toMatchObject({ app: 'stoff-app', format: 1 });
+    expect(JSON.parse(file.content)).toMatchObject({ app: 'stoff-app', format: BACKUP_FORMAT });
     expect(await getMeta(database, META_LAST_AUTO_WRITE)).toBe(now.toISOString());
 
     await database.notes.clear();

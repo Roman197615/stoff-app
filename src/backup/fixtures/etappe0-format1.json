@@ -1,0 +1,15 @@
+{
+  "app": "stoff-app",
+  "format": 1,
+  "appVersion": "0.0.1",
+  "createdAt": "2026-12-07T21:24:02.689Z",
+  "data": {
+    "notes": [
+      {
+        "id": "notiz",
+        "text": "test\ntest 2\ntest vor Umzug\n",
+        "updatedAt": "2026-12-07T21:23:04.926Z"
+      }
+    ]
+  }
+}

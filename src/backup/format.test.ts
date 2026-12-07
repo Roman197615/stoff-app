@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { AppDB, setMeta } from '../db/db';
+import { AppDB, DATA_TABLES, setMeta } from '../db/db';
 import { loadNote, saveNote } from '../db/notes';
 import {
   BACKUP_FORMAT,
@@ -44,8 +44,18 @@ describe('Daten sichern', () => {
 
   it('nimmt Geräte-Einstellungen (z. B. Datei-Griff, letzte Sicherung) NICHT mit', async () => {
     await setMeta(database, 'lastBackupAt', FIXED.toISOString());
+    await database.schnappschuesse.add({
+      zeit: '',
+      anlass: 'TEST',
+      appVersion: '',
+      zusammenfassung: '',
+      inhalt: { app: 'stoff-app', format: 2, appVersion: '', createdAt: '', data: {} },
+    });
     const backup = await createBackup(database, FIXED);
-    expect(Object.keys(backup.data)).toEqual(['notes']);
+    expect(Object.keys(backup.data)).toEqual([...DATA_TABLES]);
+    expect(Object.keys(backup.data)).not.toContain('meta');
+    expect(Object.keys(backup.data)).not.toContain('handles');
+    expect(Object.keys(backup.data)).not.toContain('schnappschuesse');
   });
 
   it('funktioniert auch mit leerer App', async () => {
@@ -131,6 +141,7 @@ describe('Falsche oder kaputte Dateien', () => {
   it('lehnt beschädigte Datenbereiche ab', () => {
     expectBackupError(JSON.stringify({ app: 'stoff-app', format: 1, data: { notes: 'kaputt' } }), 'beschädigt');
     expectBackupError(JSON.stringify({ app: 'stoff-app', format: 1 }), 'keine Daten');
+    expectBackupError(JSON.stringify({ app: 'stoff-app', format: 2, data: { kollektionen: ['kaputt'] } }), 'beschädigt');
   });
 
   it('eine abgelehnte Datei verändert nichts in der App', async () => {

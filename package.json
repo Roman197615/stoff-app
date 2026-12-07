@@ -1,8 +1,8 @@
 {
   "name": "stoff-app",
   "private": true,
-  "version": "0.0.3",
-  "description": "Stoff-App – Etappe 0: Gerüst und Speicherprobe",
+  "version": "0.1.0",
+  "description": "Stoff-App – Etappe 1: Datenmodell, Kollektionen, Marken, Lieferanten",
   "type": "module",
   "scripts": {
     "dev": "vite",

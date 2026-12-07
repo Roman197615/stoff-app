@@ -113,7 +113,7 @@ body {
   padding: 18px 20px;
 }
 
-.note-card {
+.card.wide {
   grid-column: 1 / -1;
 }
 
@@ -122,7 +122,9 @@ body {
   font-size: 1.1rem;
 }
 
-textarea {
+textarea,
+input:not([type='checkbox']),
+select {
   width: 100%;
   font: inherit;
   padding: 12px;
@@ -132,7 +134,18 @@ textarea {
   background: #fffdf9;
 }
 
-textarea:focus {
+input:not([type='checkbox']),
+select {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fffdf9;
+}
+
+textarea:focus,
+input:focus,
+select:focus {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
@@ -211,4 +224,264 @@ button:disabled {
   color: var(--muted);
   font-size: 0.85rem;
   padding: 16px;
+}
+
+/* ---------- Etappe 1: Kopf, Reiter, Listen, Formulare ---------- */
+
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.kollektion-wahl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+
+.kollektion-wahl select {
+  width: auto;
+  min-width: 200px;
+  color: var(--ink);
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-top: 14px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+.tab {
+  border: none;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.tab:hover:not(:disabled) {
+  background: #ece7df;
+}
+
+.tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+
+.card h3 {
+  margin: 18px 0 8px;
+  font-size: 1rem;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.card-head h2 {
+  margin: 0;
+}
+
+.rows {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.row:first-child {
+  border-top: none;
+}
+
+.row.current {
+  background: #f3f7f4;
+  margin: 0 -10px;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.row.editing {
+  display: block;
+  background: #fbf9f5;
+  margin: 0 -10px;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.row-sub {
+  display: block;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.row-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.pre {
+  white-space: pre-wrap;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 0.78rem;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #eceae5;
+  color: var(--muted);
+  vertical-align: 1px;
+}
+
+.badge.test {
+  background: #fde4c4;
+  color: #7a3f00;
+}
+
+.badge.accent {
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 8px 0;
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.verlauf {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.verlauf-zeit {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.more {
+  margin-top: 6px;
+  text-decoration: underline;
+  color: var(--accent);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.feld {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.feld-label {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.feld-hint {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.stufen {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.stufen legend {
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 0 4px;
+}
+
+.stufe {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stufe input {
+  width: 90px;
+}
+
+button.icon {
+  padding: 6px 10px;
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+.danger-zone {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+
+button.danger {
+  color: var(--err-ink);
+}
+
+button.danger:hover:not(:disabled) {
+  background: var(--err-bg);
 }

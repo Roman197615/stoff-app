@@ -1,4 +1,4 @@
-import { DATA_TABLES, type AppDB, type DataTableName } from '../db/db';
+import { DATA_TABLES, type AppDB, type DataTableName, type SnapshotContent } from '../db/db';
 import { APP_VERSION } from '../version';
 
 /**
@@ -7,10 +7,14 @@ import { APP_VERSION } from '../version';
  * Die Datei ist JSON und sieht so aus:
  *   {
  *     "app": "stoff-app",
- *     "format": 1,                 ← Formatnummer, steigt bei jedem Umbau
- *     "appVersion": "0.0.1",       ← nur zur Info, welche Version gesichert hat
+ *     "format": 2,                 ← Formatnummer, steigt bei jedem Umbau
+ *     "appVersion": "0.1.0",       ← nur zur Info, welche Version gesichert hat
  *     "createdAt": "2026-12-07T…",
- *     "data": { "notes": [ … ] }   ← je Daten-Tabelle eine Liste
+ *     "data": { "notes": [ … ], "kollektionen": [ … ], … }   ← je Daten-Tabelle eine Liste
+ *
+ * Formate:
+ *   1 = Etappe 0 (nur "notes")
+ *   2 = Etappe 1 (ganzes Datenmodell)
  *   }
  *
  * Versprechen: Jede neue App-Version kann ALLE alten Sicherungen lesen.
@@ -18,15 +22,12 @@ import { APP_VERSION } from '../version';
  */
 
 export const BACKUP_APP_ID = 'stoff-app';
-export const BACKUP_FORMAT = 1;
+export const BACKUP_FORMAT = 2;
 
 export type BackupData = Record<string, unknown[]>;
 
-export interface BackupFile {
+export interface BackupFile extends SnapshotContent {
   app: typeof BACKUP_APP_ID;
-  format: number;
-  appVersion: string;
-  createdAt: string;
   data: BackupData;
 }
 
@@ -40,12 +41,34 @@ export class BackupError extends Error {
 
 /**
  * Umbauregeln: MIGRATIONS[n] macht aus einer Sicherung im Format n eine im
- * Format n+1. Beispiel für später:
- *   1: (b) => ({ ...b, format: 2, data: { ...b.data, kollektionen: [] } }),
- * Jede Regel bekommt einen Test mit einer echten alten Sicherungsdatei.
+ * Format n+1. Jede Regel bekommt einen Test mit einer echten alten
+ * Sicherungsdatei (src/backup/fixtures/). Regeln nie nachträglich ändern und
+ * nie auf DATA_TABLES verweisen (die wächst weiter): Tabellennamen fest eintragen.
  */
 export type Migration = (backup: BackupFile) => BackupFile;
-export const MIGRATIONS: Record<number, Migration> = {};
+export const MIGRATIONS: Record<number, Migration> = {
+  // Etappe 0 → Etappe 1: die Notiz bleibt, die neuen Bereiche kommen leer dazu.
+  1: (b) => ({
+    ...b,
+    format: 2,
+    data: {
+      kollektionen: [],
+      marken: [],
+      lieferanten: [],
+      farben: [],
+      stoffe: [],
+      farbgruppen: [],
+      rollen: [],
+      zutaten: [],
+      zutatenfarben: [],
+      modelle: [],
+      varianten: [],
+      verlauf: [],
+      ...b.data,
+      notes: b.data.notes ?? [],
+    },
+  }),
+};
 
 /** Liest alle Daten-Tabellen aus und packt sie in eine Sicherung. */
 export async function createBackup(database: AppDB, now: Date = new Date()): Promise<BackupFile> {
@@ -113,15 +136,38 @@ export function parseBackup(text: string, migrations: Record<number, Migration> 
     }
   }
 
-  let backup: BackupFile = {
+  for (const [name, rows] of Object.entries(raw.data as BackupData)) {
+    if (rows.some((row) => !isPlainObject(row))) {
+      throw new BackupError(`Die Sicherung ist beschädigt (Bereich „${name}“).`);
+    }
+  }
+
+  const backup: BackupFile = {
     app: BACKUP_APP_ID,
     format,
     appVersion: typeof raw.appVersion === 'string' ? raw.appVersion : 'unbekannt',
     createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : '',
     data: raw.data as BackupData,
   };
+  return migrateBackup(backup, migrations, currentFormat);
+}
 
-  // Schritt für Schritt auf das aktuelle Format umbauen.
+/**
+ * Bringt eine Sicherung (oder den Inhalt eines Schnappschusses) Schritt für
+ * Schritt auf das aktuelle Format.
+ */
+export function migrateBackup(
+  input: SnapshotContent,
+  migrations: Record<number, Migration> = MIGRATIONS,
+  currentFormat: number = BACKUP_FORMAT,
+): BackupFile {
+  if (input.format > currentFormat) {
+    throw new BackupError(
+      `Dieser Stand stammt aus einer neueren App-Version (Format ${input.format}). ` +
+        'Bitte die App neu laden, damit die neueste Version läuft.',
+    );
+  }
+  let backup: BackupFile = { ...input, app: BACKUP_APP_ID };
   while (backup.format < currentFormat) {
     const step = migrations[backup.format];
     if (!step) {
