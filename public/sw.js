@@ -10,7 +10,10 @@
  * Die Nutzerdaten liegen NICHT hier, sondern in IndexedDB. Der Service Worker
  * fasst sie nicht an.
  */
-const CACHE = 'stoff-app-v1';
+// Auf derselben Adresse liegt auch die App „Unsere Küche“. Darum räumt der
+// Service Worker nur Zwischenspeicher weg, die mit diesem Namen beginnen.
+const PREFIX = 'stoff-app-';
+const CACHE = `${PREFIX}v1`;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -25,7 +28,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith(PREFIX) && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
